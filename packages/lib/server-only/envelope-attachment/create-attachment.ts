@@ -1,7 +1,7 @@
 import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
 import { prisma } from '@documenso/prisma';
-import { DocumentStatus } from '@prisma/client';
 
+import { isDocumentCompleted } from '../../utils/document';
 import { buildTeamWhereQuery } from '../../utils/teams';
 
 export type CreateAttachmentOptions = {
@@ -28,7 +28,7 @@ export const createAttachment = async ({ envelopeId, teamId, userId, data }: Cre
     });
   }
 
-  if (envelope.status === DocumentStatus.COMPLETED || envelope.status === DocumentStatus.REJECTED) {
+  if (isDocumentCompleted(envelope.status)) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
       message: 'Attachments can not be modified after the document has been completed or rejected',
     });

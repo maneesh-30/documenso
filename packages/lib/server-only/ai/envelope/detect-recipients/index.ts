@@ -50,7 +50,7 @@ export const detectRecipientsFromEnvelope = async ({
     type: null,
   });
 
-  if (envelope.status === DocumentStatus.COMPLETED) {
+  if (envelope.status === DocumentStatus.COMPLETED || envelope.status === DocumentStatus.CANCELLED) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
       message: 'Cannot detect recipients for a completed envelope',
     });
