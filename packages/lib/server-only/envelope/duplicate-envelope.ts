@@ -1,3 +1,4 @@
+import { SignatureLevel } from '@documenso/lib/types/signature-level';
 import { prisma } from '@documenso/prisma';
 import { DocumentSource, EnvelopeType, WebhookTriggerEvents } from '@prisma/client';
 import pMap from 'p-map';
@@ -122,6 +123,7 @@ export const duplicateEnvelope = async ({ id, userId, teamId, overrides }: Dupli
       secondaryId,
       type: targetType,
       internalVersion: envelope.internalVersion,
+      signatureLevel: SignatureLevel.SES,
       userId,
       teamId,
       title: envelope.title + ' (copy)',
