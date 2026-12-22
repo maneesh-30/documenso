@@ -56,6 +56,13 @@ export const signingStatusEnvelopeRoute = maybeAuthenticatedProcedure
       };
     }
 
+    // Cancelled envelopes are finished and read-only, nothing is left to process.
+    if (envelope.status === DocumentStatus.CANCELLED) {
+      return {
+        status: 'PENDING',
+      };
+    }
+
     if (envelope.status === DocumentStatus.COMPLETED) {
       return {
         status: 'COMPLETED',

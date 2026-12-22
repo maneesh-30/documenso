@@ -139,6 +139,9 @@ export default function CompletedSigningPage({ loaderData }: Route.ComponentProp
   // Use signing status from query if available, otherwise fall back to document status
   const signingStatus = signingStatusData?.status ?? 'PENDING';
 
+  // Cancelled documents are finished and read-only, so show them as no longer available.
+  const isCancelled = document?.status === DocumentStatus.CANCELLED;
+
   if (!isDocumentAccessValid) {
     return (
       <>
@@ -187,7 +190,7 @@ export default function CompletedSigningPage({ loaderData }: Route.ComponentProp
               {recipient.role === RecipientRole.APPROVER && <Trans>Document Approved</Trans>}
             </h2>
 
-            {match({ status: signingStatus, deletedAt: document.deletedAt })
+            {match({ status: signingStatus, deletedAt: document.deletedAt, isCancelled })
               .with({ status: 'COMPLETED' }, () => (
                 <div className="mt-4 flex items-center text-center text-documenso-700">
                   <CheckCircle2 className="mr-2 h-5 w-5" />
@@ -196,7 +199,7 @@ export default function CompletedSigningPage({ loaderData }: Route.ComponentProp
                   </span>
                 </div>
               ))
-              .with({ status: 'PROCESSING' }, () => (
+              .with({ status: 'PROCESSING', isCancelled: false }, () => (
                 <div className="mt-4 flex items-center text-center text-orange-600">
                   <Loader2 className="mr-2 h-5 w-5 animate-spin" />
                   <span className="text-sm">
@@ -204,7 +207,7 @@ export default function CompletedSigningPage({ loaderData }: Route.ComponentProp
                   </span>
                 </div>
               ))
-              .with({ deletedAt: null }, () => (
+              .with({ deletedAt: null, isCancelled: false }, () => (
                 <div className="mt-4 flex items-center text-center text-blue-600">
                   <Clock8 className="mr-2 h-5 w-5" />
                   <span className="text-sm">
@@ -221,13 +224,13 @@ export default function CompletedSigningPage({ loaderData }: Route.ComponentProp
                 </div>
               ))}
 
-            {match({ status: signingStatus, deletedAt: document.deletedAt })
+            {match({ status: signingStatus, deletedAt: document.deletedAt, isCancelled })
               .with({ status: 'COMPLETED' }, () => (
                 <p className="mt-2.5 max-w-[60ch] text-center font-medium text-muted-foreground/60 text-sm md:text-base">
                   <Trans>Everyone has signed! You will receive an email copy of the signed document.</Trans>
                 </p>
               ))
-              .with({ status: 'PROCESSING' }, () => (
+              .with({ status: 'PROCESSING', isCancelled: false }, () => (
                 <p className="mt-2.5 max-w-[60ch] text-center font-medium text-muted-foreground/60 text-sm md:text-base">
                   <Trans>
                     All recipients have signed. The document is being processed and you will receive an email copy
@@ -235,7 +238,7 @@ export default function CompletedSigningPage({ loaderData }: Route.ComponentProp
                   </Trans>
                 </p>
               ))
-              .with({ deletedAt: null }, () => (
+              .with({ deletedAt: null, isCancelled: false }, () => (
                 <p className="mt-2.5 max-w-[60ch] text-center font-medium text-muted-foreground/60 text-sm md:text-base">
                   <Trans>You will receive an email copy of the signed document once everyone has signed.</Trans>
                 </p>
