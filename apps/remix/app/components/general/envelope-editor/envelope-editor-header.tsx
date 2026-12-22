@@ -149,7 +149,7 @@ export default function EnvelopeEditorHeader() {
                   </Badge>
                 ))
                 .with(DocumentStatus.CANCELLED, () => (
-                  <Badge variant="secondary" className="shrink-0">
+                  <Badge variant="destructive" className="shrink-0">
                     <Trans>Cancelled</Trans>
                   </Badge>
                 ))
