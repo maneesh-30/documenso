@@ -450,6 +450,8 @@ model Envelope {
   internalVersion         Int
   useLegacyFieldInsertion Boolean @default(false)
 
+  signatureLevel String @default("SES")
+
   envelopeItems EnvelopeItem[]
   recipients    Recipient[]
   fields        Field[]
