@@ -35,8 +35,9 @@ type ResolveSignatureLevelOptions = {
  * pick `AES` (default) or `QES` per their TSP capability.
  *
  * Source of truth for the `Envelope.signatureLevel` write at create-time. The
- * column has no DB default by design — every caller flows through here so the
- * instance-mode contract is enforced consistently.
+ * column keeps a DB default of 'SES' only so older releases can still insert
+ * (rollback safety) — every caller flows through here so the instance-mode
+ * contract is enforced consistently.
  *
  * Coerce mode (default, `strict: false`):
  *

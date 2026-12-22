@@ -209,23 +209,19 @@ export const getStats = async ({ userId, teamId, period, search = '', folderId, 
       return eb.and([teamDeletedFilter(eb), visibilityFilter(eb), eb.or(accessBranches)]);
     });
 
-  // COMPLETED / CANCELLED: team-owned + team-email received docs in that final status
-  const buildFinalStatusQuery = (finalStatus: typeof DocumentStatus.COMPLETED | typeof DocumentStatus.CANCELLED) =>
-    buildBaseQuery()
-      .where('Envelope.status', '=', sql.lit(finalStatus))
-      .where((eb) => {
-        const accessBranches = [eb('Envelope.teamId', '=', team.id)];
+  // COMPLETED: team-owned completed + team-email received completed
+  const completedQuery = buildBaseQuery()
+    .where('Envelope.status', '=', sql.lit(DocumentStatus.COMPLETED))
+    .where((eb) => {
+      const accessBranches = [eb('Envelope.teamId', '=', team.id)];
 
-        if (teamEmail) {
-          accessBranches.push(senderEmailIs(eb, teamEmail));
-          accessBranches.push(recipientExists(eb, teamEmail));
-        }
+      if (teamEmail) {
+        accessBranches.push(senderEmailIs(eb, teamEmail));
+        accessBranches.push(recipientExists(eb, teamEmail));
+      }
 
-        return eb.and([teamDeletedFilter(eb), visibilityFilter(eb), eb.or(accessBranches)]);
-      });
-
-  const completedQuery = buildFinalStatusQuery(DocumentStatus.COMPLETED);
-  const cancelledQuery = buildFinalStatusQuery(DocumentStatus.CANCELLED);
+      return eb.and([teamDeletedFilter(eb), visibilityFilter(eb), eb.or(accessBranches)]);
+    });
 
   // REJECTED: team-owned rejected + team-email rejected docs
   const rejectedQuery = buildBaseQuery()

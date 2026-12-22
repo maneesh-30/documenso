@@ -1,11 +1,8 @@
 -- AlterTable
--- Add the column with a temporary DEFAULT so Postgres backfills existing rows
--- to 'SES' (the only level the instance supported before this migration). The
--- DEFAULT is then dropped so future INSERTs must specify signatureLevel
--- explicitly via resolveSignatureLevel — the column carries no DB-level default
--- by design (see packages/lib/server-only/signature-level/resolve-signature-level.ts).
-ALTER TABLE "Envelope" ADD COLUMN "signatureLevel" TEXT NOT NULL DEFAULT 'SES';
-ALTER TABLE "Envelope" ALTER COLUMN "signatureLevel" DROP DEFAULT;
+-- Add the column only if an earlier release already created it. The DEFAULT 'SES'
+-- is kept on the column so older releases that do not write signatureLevel
+-- can still INSERT (rollback safety).
+ALTER TABLE "Envelope" ADD COLUMN IF NOT EXISTS "signatureLevel" TEXT NOT NULL DEFAULT 'SES';
 
 -- CreateTable
 CREATE TABLE "CscCredential" (

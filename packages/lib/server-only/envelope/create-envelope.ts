@@ -5,7 +5,6 @@ import { findRecipientByPlaceholder } from '@documenso/lib/server-only/pdf/helpe
 import { normalizePdf as makeNormalizedPdf } from '@documenso/lib/server-only/pdf/normalize-pdf';
 import { ZDefaultRecipientsSchema } from '@documenso/lib/types/default-recipients';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@documenso/lib/types/document-audit-logs';
-import { SignatureLevel } from '@documenso/lib/types/signature-level';
 import type { ApiRequestMetadata } from '@documenso/lib/universal/extract-request-metadata';
 import { nanoid, prefixedId } from '@documenso/lib/universal/id';
 import { createDocumentAuditLogData } from '@documenso/lib/utils/document-audit-logs';
@@ -363,7 +362,6 @@ export const createEnvelope = async ({
         title,
         signatureLevel,
         qrToken: prefixedId('qr'),
-        signatureLevel: SignatureLevel.SES,
         externalId,
         envelopeItems: {
           createMany: {
