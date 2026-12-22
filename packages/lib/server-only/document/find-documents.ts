@@ -12,7 +12,7 @@ import {
 } from '@prisma/client';
 import type { Expression, ExpressionBuilder, SelectQueryBuilder, SqlBool } from 'kysely';
 import { DateTime } from 'luxon';
-import { match, P } from 'ts-pattern';
+import { match } from 'ts-pattern';
 
 import type { FindResultResponse } from '../../types/search-params';
 import { maskRecipientTokensForDocument } from '../../utils/mask-recipient-tokens-for-document';
@@ -270,9 +270,9 @@ export const findDocuments = async ({
             ]),
           ),
       )
-      .with(P.union(ExtendedDocumentStatus.COMPLETED, ExtendedDocumentStatus.CANCELLED), (finalStatus) =>
+      .with(ExtendedDocumentStatus.COMPLETED, () =>
         qb
-          .where('Envelope.status', '=', sql.lit(finalStatus))
+          .where('Envelope.status', '=', sql.lit(ExtendedDocumentStatus.COMPLETED))
           .where((eb) =>
             eb.and([
               personalDeletedFilter(eb),
@@ -415,8 +415,8 @@ export const findDocuments = async ({
           return eb.and([teamDeletedFilter(eb), visibilityFilter(eb), eb.or(accessBranches)]);
         }),
       )
-      .with(P.union(ExtendedDocumentStatus.COMPLETED, ExtendedDocumentStatus.CANCELLED), (finalStatus) =>
-        qb.where('Envelope.status', '=', sql.lit(finalStatus)).where((eb) => {
+      .with(ExtendedDocumentStatus.COMPLETED, () =>
+        qb.where('Envelope.status', '=', sql.lit(ExtendedDocumentStatus.COMPLETED)).where((eb) => {
           const accessBranches = [eb('Envelope.teamId', '=', teamData.id)];
 
           if (teamEmail) {
