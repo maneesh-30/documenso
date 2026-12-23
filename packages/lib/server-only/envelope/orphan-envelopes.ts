@@ -16,7 +16,7 @@ export const orphanEnvelopes = async ({ teamId }: OrphanEnvelopesOptions) => {
       teamId,
       type: EnvelopeType.DOCUMENT,
       status: {
-        in: [DocumentStatus.PENDING, DocumentStatus.REJECTED, DocumentStatus.COMPLETED],
+        in: [DocumentStatus.PENDING, DocumentStatus.REJECTED, DocumentStatus.COMPLETED, DocumentStatus.CANCELLED],
       },
       deletedAt: null,
     },
@@ -33,7 +33,7 @@ export const orphanEnvelopes = async ({ teamId }: OrphanEnvelopesOptions) => {
       teamId,
       type: EnvelopeType.DOCUMENT,
       status: {
-        in: [DocumentStatus.PENDING, DocumentStatus.REJECTED, DocumentStatus.COMPLETED],
+        in: [DocumentStatus.PENDING, DocumentStatus.REJECTED, DocumentStatus.COMPLETED, DocumentStatus.CANCELLED],
       },
     },
     data: {

@@ -56,6 +56,12 @@ export const signingStatusEnvelopeRoute = maybeAuthenticatedProcedure
       };
     }
 
+    if (envelope.status === DocumentStatus.CANCELLED) {
+      return {
+        status: 'REJECTED',
+      };
+    }
+
     if (envelope.status === DocumentStatus.COMPLETED) {
       return {
         status: 'COMPLETED',
