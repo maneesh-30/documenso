@@ -382,6 +382,7 @@ enum DocumentStatus {
   PENDING
   COMPLETED
   REJECTED
+  CANCELLED
 }
 
 enum DocumentSource {
@@ -446,6 +447,8 @@ model Envelope {
   status  DocumentStatus @default(DRAFT)
   source  DocumentSource
   qrToken String? /// @zod.string.describe("The token for viewing the document using the QR code on the certificate.")
+
+  signatureLevel String @default("SES")
 
   internalVersion         Int
   useLegacyFieldInsertion Boolean @default(false)

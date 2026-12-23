@@ -1,7 +1,10 @@
 import { prisma } from '@documenso/prisma';
 import { DocumentStatus, EnvelopeType } from '@prisma/client';
 
+import { FINISHED_DOCUMENT_STATUSES } from '../../utils/document-status';
 import { deletedAccountServiceAccount } from '../user/service-accounts/deleted-account';
+
+const ORPHANABLE_STATUSES = [DocumentStatus.PENDING, ...FINISHED_DOCUMENT_STATUSES];
 
 export type OrphanEnvelopesOptions = {
   teamId: number;
@@ -16,7 +19,7 @@ export const orphanEnvelopes = async ({ teamId }: OrphanEnvelopesOptions) => {
       teamId,
       type: EnvelopeType.DOCUMENT,
       status: {
-        in: [DocumentStatus.PENDING, DocumentStatus.REJECTED, DocumentStatus.COMPLETED],
+        in: ORPHANABLE_STATUSES,
       },
       deletedAt: null,
     },
@@ -33,7 +36,7 @@ export const orphanEnvelopes = async ({ teamId }: OrphanEnvelopesOptions) => {
       teamId,
       type: EnvelopeType.DOCUMENT,
       status: {
-        in: [DocumentStatus.PENDING, DocumentStatus.REJECTED, DocumentStatus.COMPLETED],
+        in: ORPHANABLE_STATUSES,
       },
     },
     data: {

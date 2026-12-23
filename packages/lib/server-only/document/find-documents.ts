@@ -12,7 +12,7 @@ import {
 } from '@prisma/client';
 import type { Expression, ExpressionBuilder, SelectQueryBuilder, SqlBool } from 'kysely';
 import { DateTime } from 'luxon';
-import { match } from 'ts-pattern';
+import { match, P } from 'ts-pattern';
 
 import type { FindResultResponse } from '../../types/search-params';
 import { maskRecipientTokensForDocument } from '../../utils/mask-recipient-tokens-for-document';
@@ -220,7 +220,11 @@ export const findDocuments = async ({
             eb.or([
               eb('Envelope.userId', '=', user.id),
               eb.and([
-                eb('Envelope.status', 'in', [sql.lit(DocumentStatus.COMPLETED), sql.lit(DocumentStatus.PENDING)]),
+                eb('Envelope.status', 'in', [
+                  sql.lit(DocumentStatus.COMPLETED),
+                  sql.lit(DocumentStatus.PENDING),
+                  sql.lit(DocumentStatus.CANCELLED),
+                ]),
                 recipientExists(eb, user.email),
               ]),
             ]),
@@ -266,9 +270,9 @@ export const findDocuments = async ({
             ]),
           ),
       )
-      .with(ExtendedDocumentStatus.COMPLETED, () =>
+      .with(P.union(ExtendedDocumentStatus.COMPLETED, ExtendedDocumentStatus.CANCELLED), (finishedStatus) =>
         qb
-          .where('Envelope.status', '=', sql.lit(ExtendedDocumentStatus.COMPLETED))
+          .where('Envelope.status', '=', sql.lit(finishedStatus))
           .where((eb) =>
             eb.and([
               personalDeletedFilter(eb),
@@ -401,8 +405,8 @@ export const findDocuments = async ({
           return eb.and([teamDeletedFilter(eb), visibilityFilter(eb), eb.or(accessBranches)]);
         }),
       )
-      .with(ExtendedDocumentStatus.COMPLETED, () =>
-        qb.where('Envelope.status', '=', sql.lit(ExtendedDocumentStatus.COMPLETED)).where((eb) => {
+      .with(P.union(ExtendedDocumentStatus.COMPLETED, ExtendedDocumentStatus.CANCELLED), (finishedStatus) =>
+        qb.where('Envelope.status', '=', sql.lit(finishedStatus)).where((eb) => {
           const accessBranches = [eb('Envelope.teamId', '=', teamData.id)];
 
           if (teamEmail) {

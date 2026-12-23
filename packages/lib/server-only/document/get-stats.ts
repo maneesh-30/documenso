@@ -209,19 +209,23 @@ export const getStats = async ({ userId, teamId, period, search = '', folderId, 
       return eb.and([teamDeletedFilter(eb), visibilityFilter(eb), eb.or(accessBranches)]);
     });
 
-  // COMPLETED: team-owned completed + team-email received completed
-  const completedQuery = buildBaseQuery()
-    .where('Envelope.status', '=', sql.lit(DocumentStatus.COMPLETED))
-    .where((eb) => {
-      const accessBranches = [eb('Envelope.teamId', '=', team.id)];
+  // COMPLETED / CANCELLED: team-owned + team-email received docs in that finished status
+  const buildFinishedQuery = (finishedStatus: typeof DocumentStatus.COMPLETED | typeof DocumentStatus.CANCELLED) =>
+    buildBaseQuery()
+      .where('Envelope.status', '=', sql.lit(finishedStatus))
+      .where((eb) => {
+        const accessBranches = [eb('Envelope.teamId', '=', team.id)];
 
-      if (teamEmail) {
-        accessBranches.push(senderEmailIs(eb, teamEmail));
-        accessBranches.push(recipientExists(eb, teamEmail));
-      }
+        if (teamEmail) {
+          accessBranches.push(senderEmailIs(eb, teamEmail));
+          accessBranches.push(recipientExists(eb, teamEmail));
+        }
 
-      return eb.and([teamDeletedFilter(eb), visibilityFilter(eb), eb.or(accessBranches)]);
-    });
+        return eb.and([teamDeletedFilter(eb), visibilityFilter(eb), eb.or(accessBranches)]);
+      });
+
+  const completedQuery = buildFinishedQuery(DocumentStatus.COMPLETED);
+  const cancelledQuery = buildFinishedQuery(DocumentStatus.CANCELLED);
 
   // REJECTED: team-owned rejected + team-email rejected docs
   const rejectedQuery = buildBaseQuery()
@@ -260,21 +264,23 @@ export const getStats = async ({ userId, teamId, period, search = '', folderId, 
 
   // ─── Execute all counts in parallel ──────────────────────────────────
 
-  const [draft, pending, completed, rejected, inbox] = await Promise.all([
+  const [draft, pending, completed, rejected, cancelled, inbox] = await Promise.all([
     cappedCount(draftQuery),
     cappedCount(pendingQuery),
     cappedCount(completedQuery),
     cappedCount(rejectedQuery),
+    cappedCount(cancelledQuery),
     inboxQuery ? cappedCount(inboxQuery) : Promise.resolve(0),
   ]);
 
-  const all = Math.min(draft + pending + completed + rejected + inbox, STATS_COUNT_CAP);
+  const all = Math.min(draft + pending + completed + rejected + cancelled + inbox, STATS_COUNT_CAP);
 
   const stats: Record<ExtendedDocumentStatus, number> = {
     [ExtendedDocumentStatus.DRAFT]: draft,
     [ExtendedDocumentStatus.PENDING]: pending,
     [ExtendedDocumentStatus.COMPLETED]: completed,
     [ExtendedDocumentStatus.REJECTED]: rejected,
+    [ExtendedDocumentStatus.CANCELLED]: cancelled,
     [ExtendedDocumentStatus.INBOX]: inbox,
     [ExtendedDocumentStatus.ALL]: all,
   };

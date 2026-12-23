@@ -4,6 +4,7 @@ import { match } from 'ts-pattern';
 import { z } from 'zod';
 
 import { AppError, AppErrorCode } from '../errors/app-error';
+import { isDocumentStatusFinished } from './document-status';
 
 const envelopeDocumentPrefixId = 'document';
 const envelopeTemplatePrefixId = 'template';
@@ -242,18 +243,15 @@ export const getEnvelopeItemPermissions = (
   envelope: Pick<Envelope, 'completedAt' | 'deletedAt' | 'type' | 'status'>,
   recipients: Pick<Recipient, 'role' | 'signingStatus' | 'sendStatus'>[],
 ): EnvelopeItemPermissions => {
-  // Always reject completed/rejected/deleted envelopes.
-  if (
-    envelope.completedAt ||
-    envelope.deletedAt ||
-    envelope.status === DocumentStatus.REJECTED ||
-    envelope.status === DocumentStatus.COMPLETED
-  ) {
-    return {
-      canTitleBeChanged: false,
-      canFileBeChanged: false,
-      canOrderBeChanged: false,
-    };
+  // Always reject finished (completed/rejected/cancelled) or deleted envelopes.
+  const noPermissions: EnvelopeItemPermissions = {
+    canTitleBeChanged: false,
+    canFileBeChanged: false,
+    canOrderBeChanged: false,
+  };
+
+  if (envelope.completedAt || envelope.deletedAt || isDocumentStatusFinished(envelope.status)) {
+    return noPermissions;
   }
 
   // Templates can always be modified.
@@ -284,5 +282,5 @@ export const getEnvelopeItemPermissions = (
       canFileBeChanged: false,
       canOrderBeChanged: !hasActiveRecipients, // Only allow order changes if no active recipients.
     }))
-    .exhaustive();
+    .otherwise(() => noPermissions); // Unknown or finished statuses are never editable.
 };
