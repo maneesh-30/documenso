@@ -256,7 +256,7 @@ model Subscription {
   @@index([organisationId])
 }
 
-/// @zod.import(["import { ZClaimFlagsSchema } from '@documenso/lib/types/subscription';"])
+/// @zod.import(["import { ZClaimFlagsSchema, ZRateLimitArraySchema } from '@documenso/lib/types/subscription';"])
 model SubscriptionClaim {
   id        String   @id @default(cuid())
   createdAt DateTime @default(now())
@@ -268,11 +268,24 @@ model SubscriptionClaim {
   teamCount         Int
   memberCount       Int
   envelopeItemCount Int
+  recipientCount    Int @default(0)
 
   flags Json /// [ClaimFlags] @zod.custom.use(ZClaimFlagsSchema)
+
+  documentRateLimits Json @default("[]") /// [RateLimitArray] @zod.custom.use(ZRateLimitArraySchema)
+  documentQuota      Int?
+
+  emailRateLimits Json @default("[]") /// [RateLimitArray] @zod.custom.use(ZRateLimitArraySchema)
+  emailQuota      Int?
+
+  apiRateLimits Json @default("[]") /// [RateLimitArray] @zod.custom.use(ZRateLimitArraySchema)
+  apiQuota      Int?
+
+  emailTransportId String?
+  emailTransport   EmailTransport? @relation(fields: [emailTransportId], references: [id], onDelete: SetNull)
 }
 
-/// @zod.import(["import { ZClaimFlagsSchema } from '@documenso/lib/types/subscription';"])
+/// @zod.import(["import { ZClaimFlagsSchema, ZRateLimitArraySchema } from '@documenso/lib/types/subscription';"])
 model OrganisationClaim {
   id        String   @id
   createdAt DateTime @default(now())
@@ -284,8 +297,21 @@ model OrganisationClaim {
   teamCount         Int
   memberCount       Int
   envelopeItemCount Int
+  recipientCount    Int @default(0)
 
   flags Json /// [ClaimFlags] @zod.custom.use(ZClaimFlagsSchema)
+
+  documentRateLimits Json @default("[]") /// [RateLimitArray] @zod.custom.use(ZRateLimitArraySchema)
+  documentQuota      Int?
+
+  emailRateLimits Json @default("[]") /// [RateLimitArray] @zod.custom.use(ZRateLimitArraySchema)
+  emailQuota      Int?
+
+  apiRateLimits Json @default("[]") /// [RateLimitArray] @zod.custom.use(ZRateLimitArraySchema)
+  apiQuota      Int?
+
+  emailTransportId String?
+  emailTransport   EmailTransport? @relation(fields: [emailTransportId], references: [id], onDelete: SetNull)
 }
 
 model Account {
@@ -1095,6 +1121,31 @@ model OrganisationEmail {
 
   organisationGlobalSettings OrganisationGlobalSettings[]
   teamGlobalSettings         TeamGlobalSettings[]
+}
+
+enum EmailTransportType {
+  SMTP_AUTH
+  SMTP_API
+  RESEND
+  MAILCHANNELS
+}
+
+model EmailTransport {
+  id        String   @id
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  name String
+  type EmailTransportType
+
+  fromName    String
+  fromAddress String
+
+  // Encrypted JSON blob of the full transport config.
+  config String
+
+  subscriptionClaims SubscriptionClaim[]
+  organisationClaims OrganisationClaim[]
 }
 
 model OrganisationAuthenticationPortal {

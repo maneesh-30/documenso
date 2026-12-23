@@ -3,6 +3,20 @@ import type { SubscriptionClaim } from '@prisma/client';
 import { z } from 'zod';
 
 /**
+ * Rate limit window, e.g. "5m", "1h", "1d".
+ */
+export const ZRateLimitWindowSchema = z.string().regex(/^\d+[smhd]$/);
+
+export const ZRateLimitArraySchema = z.array(
+  z.object({
+    window: ZRateLimitWindowSchema,
+    max: z.number().int().positive(),
+  }),
+);
+
+export type TRateLimitArray = z.infer<typeof ZRateLimitArraySchema>;
+
+/**
  * README:
  * - If you update this you MUST update the `backport-subscription-claims` schema as well.
  */
@@ -117,7 +131,10 @@ export enum INTERNAL_CLAIM_ID {
   ENTERPRISE = 'enterprise',
 }
 
-export type InternalClaim = Omit<SubscriptionClaim, 'createdAt' | 'updatedAt'>;
+export type InternalClaim = Pick<
+  SubscriptionClaim,
+  'id' | 'name' | 'locked' | 'teamCount' | 'memberCount' | 'envelopeItemCount' | 'flags'
+>;
 
 export type InternalClaims = {
   [key in INTERNAL_CLAIM_ID]: InternalClaim;

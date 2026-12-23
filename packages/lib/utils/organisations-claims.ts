@@ -1,9 +1,9 @@
 import { DEFAULT_MINIMUM_ENVELOPE_ITEM_COUNT } from '@documenso/ee/server-only/limits/constants';
 import type { SubscriptionClaim } from '@prisma/client';
 
-export const generateDefaultSubscriptionClaim = (): Omit<
+export const generateDefaultSubscriptionClaim = (): Pick<
   SubscriptionClaim,
-  'id' | 'organisation' | 'createdAt' | 'updatedAt' | 'originalSubscriptionClaimId'
+  'name' | 'locked' | 'teamCount' | 'memberCount' | 'envelopeItemCount' | 'flags'
 > => {
   return {
     name: '',

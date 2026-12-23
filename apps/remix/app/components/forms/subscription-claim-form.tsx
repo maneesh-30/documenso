@@ -23,7 +23,10 @@ import type { z } from 'zod';
 export type SubscriptionClaimFormValues = z.infer<typeof ZCreateSubscriptionClaimRequestSchema>;
 
 type SubscriptionClaimFormProps = {
-  subscriptionClaim: Omit<SubscriptionClaim, 'id' | 'createdAt' | 'updatedAt'>;
+  subscriptionClaim: Pick<
+    SubscriptionClaim,
+    'name' | 'locked' | 'teamCount' | 'memberCount' | 'envelopeItemCount' | 'flags'
+  >;
   onFormSubmit: (data: SubscriptionClaimFormValues) => Promise<void>;
   formSubmitTrigger?: React.ReactNode;
   licenseFlags?: TLicenseClaim;
