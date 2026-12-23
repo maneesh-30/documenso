@@ -27,10 +27,7 @@ import { ClaimLimitFields } from '../general/claim-limit-fields';
 export type SubscriptionClaimFormValues = z.infer<typeof ZCreateSubscriptionClaimRequestSchema>;
 
 type SubscriptionClaimFormProps = {
-  subscriptionClaim: Pick<
-    SubscriptionClaim,
-    'name' | 'locked' | 'teamCount' | 'memberCount' | 'envelopeItemCount' | 'flags'
-  >;
+  subscriptionClaim: Omit<SubscriptionClaim, 'id' | 'createdAt' | 'updatedAt'>;
   onFormSubmit: (data: SubscriptionClaimFormValues) => Promise<void>;
   formSubmitTrigger?: React.ReactNode;
   licenseFlags?: TLicenseClaim;
