@@ -122,6 +122,7 @@ export const duplicateEnvelope = async ({ id, userId, teamId, overrides }: Dupli
       secondaryId,
       type: targetType,
       internalVersion: envelope.internalVersion,
+      signatureLevel: 'SES',
       userId,
       teamId,
       title: envelope.title + ' (copy)',

@@ -448,6 +448,9 @@ model Envelope {
   source  DocumentSource
   qrToken String? /// @zod.string.describe("The token for viewing the document using the QR code on the certificate.")
 
+  /// The DB default must be kept permanently: the previous release creates envelopes without this column.
+  signatureLevel String @default("SES")
+
   internalVersion         Int
   useLegacyFieldInsertion Boolean @default(false)
 

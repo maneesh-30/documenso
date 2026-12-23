@@ -331,6 +331,7 @@ export const createEnvelope = async ({
         internalVersion,
         type,
         title,
+        signatureLevel: 'SES',
         qrToken: prefixedId('qr'),
         externalId,
         envelopeItems: {
