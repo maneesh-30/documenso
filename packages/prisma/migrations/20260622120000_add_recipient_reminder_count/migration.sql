@@ -1,2 +1,2 @@
 -- AlterTable
-ALTER TABLE "Recipient" ADD COLUMN     "reminderCount" INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE "Recipient" ADD COLUMN IF NOT EXISTS "reminderCount" INTEGER NOT NULL DEFAULT 0;
