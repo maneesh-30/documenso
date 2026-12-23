@@ -26,7 +26,7 @@ export const DocumentsTableEmptyState = ({ status }: DocumentsTableEmptyStatePro
     }))
     .with(ExtendedDocumentStatus.CANCELLED, () => ({
       title: msg`Nothing cancelled`,
-      message: msg`There are no cancelled documents.`,
+      message: msg`There are no cancelled documents. Documents you cancel will remain here as a record that they were distributed.`,
       icon: XCircle,
     }))
     .with(ExtendedDocumentStatus.ALL, () => ({
