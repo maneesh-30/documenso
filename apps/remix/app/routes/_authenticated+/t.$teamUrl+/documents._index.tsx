@@ -71,6 +71,7 @@ export default function DocumentsPage() {
     [ExtendedDocumentStatus.PENDING]: 0,
     [ExtendedDocumentStatus.COMPLETED]: 0,
     [ExtendedDocumentStatus.REJECTED]: 0,
+    [ExtendedDocumentStatus.CANCELLED]: 0,
     [ExtendedDocumentStatus.INBOX]: 0,
     [ExtendedDocumentStatus.ALL]: 0,
   });
@@ -151,6 +152,7 @@ export default function DocumentsPage() {
                   ExtendedDocumentStatus.PENDING,
                   ExtendedDocumentStatus.COMPLETED,
                   ExtendedDocumentStatus.DRAFT,
+                  ExtendedDocumentStatus.CANCELLED,
                   ExtendedDocumentStatus.ALL,
                 ]
                   .filter((value) => {

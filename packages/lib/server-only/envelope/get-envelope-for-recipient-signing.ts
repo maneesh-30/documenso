@@ -288,7 +288,10 @@ export const getEnvelopeForRecipientSigning = async ({
     recipientSignature,
     isRecipientsTurn,
     isCompleted: recipient.signingStatus === SigningStatus.SIGNED || envelope.status === DocumentStatus.COMPLETED,
-    isRejected: recipient.signingStatus === SigningStatus.REJECTED || envelope.status === DocumentStatus.REJECTED,
+    isRejected:
+      recipient.signingStatus === SigningStatus.REJECTED ||
+      envelope.status === DocumentStatus.REJECTED ||
+      envelope.status === DocumentStatus.CANCELLED,
     isExpired: isRecipientExpired(recipient),
     sender,
     settings: {

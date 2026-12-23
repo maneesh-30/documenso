@@ -147,6 +147,7 @@ const handlePendingFileRequest = async ({
       .with(DocumentStatus.DRAFT, () => AppErrorCode.ENVELOPE_DRAFT)
       .with(DocumentStatus.COMPLETED, () => AppErrorCode.ENVELOPE_COMPLETED)
       .with(DocumentStatus.REJECTED, () => AppErrorCode.ENVELOPE_REJECTED)
+      .with(DocumentStatus.CANCELLED, () => AppErrorCode.ENVELOPE_CANCELLED)
       .otherwise(() => AppErrorCode.INVALID_REQUEST);
 
     throw new AppError(errorCode, {
