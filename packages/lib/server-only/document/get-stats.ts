@@ -239,7 +239,7 @@ export const getStats = async ({ userId, teamId, period, search = '', folderId, 
       return eb.and([teamDeletedFilter(eb), visibilityFilter(eb), eb.or(accessBranches)]);
     });
 
-  // CANCELLED: team-owned cancelled + team-email cancelled docs
+  // CANCELLED: team-owned cancelled + team-email received cancelled docs
   const cancelledQuery = buildBaseQuery()
     .where('Envelope.status', '=', sql.lit(DocumentStatus.CANCELLED))
     .where((eb) => {

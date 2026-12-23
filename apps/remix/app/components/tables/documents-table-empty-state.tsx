@@ -1,7 +1,7 @@
 import { ExtendedDocumentStatus } from '@documenso/prisma/types/extended-document-status';
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
-import { Bird, CheckCircle2 } from 'lucide-react';
+import { Bird, CheckCircle2, XCircle } from 'lucide-react';
 import { match } from 'ts-pattern';
 
 export type DocumentsTableEmptyStateProps = { status: ExtendedDocumentStatus };
@@ -25,9 +25,9 @@ export const DocumentsTableEmptyState = ({ status }: DocumentsTableEmptyStatePro
       icon: CheckCircle2,
     }))
     .with(ExtendedDocumentStatus.CANCELLED, () => ({
-      title: msg`Nothing to do`,
-      message: msg`There are no cancelled documents.`,
-      icon: CheckCircle2,
+      title: msg`Nothing cancelled`,
+      message: msg`There are no cancelled documents. Documents you cancel will remain here as a record that they were distributed.`,
+      icon: XCircle,
     }))
     .with(ExtendedDocumentStatus.ALL, () => ({
       title: msg`We're all empty`,
