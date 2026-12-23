@@ -6,7 +6,7 @@ import type { SubscriptionClaim } from '@prisma/client';
 
 export const generateDefaultSubscriptionClaim = (): Omit<
   SubscriptionClaim,
-  'id' | 'organisation' | 'createdAt' | 'updatedAt' | 'originalSubscriptionClaimId' | TClaimDefaultedColumns
+  'id' | 'organisation' | 'createdAt' | 'updatedAt' | 'originalSubscriptionClaimId'
 > => {
   return {
     name: '',
