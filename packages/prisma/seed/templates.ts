@@ -6,6 +6,7 @@ import {
   DIRECT_TEMPLATE_RECIPIENT_NAME,
 } from '@documenso/lib/constants/direct-templates';
 import { incrementTemplateId } from '@documenso/lib/server-only/envelope/increment-id';
+import { resolveSignatureLevel } from '@documenso/lib/server-only/signature-level/resolve-signature-level';
 import { prefixedId } from '@documenso/lib/universal/id';
 
 import { prisma } from '..';
@@ -61,6 +62,7 @@ export const seedBlankTemplate = async (
   return await prisma.envelope.create({
     data: {
       id: prefixedId('envelope'),
+      signatureLevel: resolveSignatureLevel(),
       secondaryId: templateId.formattedTemplateId,
       internalVersion: 1,
       type: EnvelopeType.TEMPLATE,
@@ -109,6 +111,7 @@ export const seedTemplate = async (options: SeedTemplateOptions) => {
   return await prisma.envelope.create({
     data: {
       id: prefixedId('envelope'),
+      signatureLevel: resolveSignatureLevel(),
       secondaryId: templateId.formattedTemplateId,
       internalVersion: options.internalVersion ?? 1,
       type: EnvelopeType.TEMPLATE,
@@ -168,6 +171,7 @@ export const seedDirectTemplate = async (options: SeedTemplateOptions) => {
   const template = await prisma.envelope.create({
     data: {
       id: prefixedId('envelope'),
+      signatureLevel: resolveSignatureLevel(),
       secondaryId: templateId.formattedTemplateId,
       internalVersion: options.internalVersion ?? 1,
       type: EnvelopeType.TEMPLATE,

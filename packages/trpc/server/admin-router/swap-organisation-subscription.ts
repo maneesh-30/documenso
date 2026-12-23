@@ -2,7 +2,8 @@ import { SubscriptionStatus } from '@prisma/client';
 
 import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
 import { createOrganisationClaimUpsertData } from '@documenso/lib/server-only/organisation/create-organisation';
-import { INTERNAL_CLAIM_ID, internalClaims } from '@documenso/lib/types/subscription';
+import { getSubscriptionClaim } from '@documenso/lib/server-only/subscription/get-subscription-claim';
+import { INTERNAL_CLAIM_ID } from '@documenso/lib/types/subscription';
 import { prisma } from '@documenso/prisma';
 
 import { adminProcedure } from '../trpc';
@@ -122,17 +123,27 @@ export const swapOrganisationSubscriptionRoute = adminProcedure
             memberCount: sourceOrg.organisationClaim.memberCount,
             envelopeItemCount: sourceOrg.organisationClaim.envelopeItemCount,
             flags: sourceOrg.organisationClaim.flags,
+            recipientCount: sourceOrg.organisationClaim.recipientCount,
+            documentRateLimits: sourceOrg.organisationClaim.documentRateLimits ?? [],
+            documentQuota: sourceOrg.organisationClaim.documentQuota,
+            emailRateLimits: sourceOrg.organisationClaim.emailRateLimits ?? [],
+            emailQuota: sourceOrg.organisationClaim.emailQuota,
+            apiRateLimits: sourceOrg.organisationClaim.apiRateLimits ?? [],
+            apiQuota: sourceOrg.organisationClaim.apiQuota,
+            emailTransportId: sourceOrg.organisationClaim.emailTransportId,
           },
         });
       }
 
       // Reset source org's claim to FREE.
       if (sourceOrg.organisationClaim) {
+        const freeSubscriptionClaim = await getSubscriptionClaim(INTERNAL_CLAIM_ID.FREE);
+
         await tx.organisationClaim.update({
           where: { id: sourceOrg.organisationClaim.id },
           data: {
             originalSubscriptionClaimId: INTERNAL_CLAIM_ID.FREE,
-            ...createOrganisationClaimUpsertData(internalClaims[INTERNAL_CLAIM_ID.FREE]),
+            ...createOrganisationClaimUpsertData(freeSubscriptionClaim),
           },
         });
       }

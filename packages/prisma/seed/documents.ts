@@ -6,6 +6,7 @@ import { match } from 'ts-pattern';
 
 import { createEnvelope } from '@documenso/lib/server-only/envelope/create-envelope';
 import { incrementDocumentId } from '@documenso/lib/server-only/envelope/increment-id';
+import { resolveSignatureLevel } from '@documenso/lib/server-only/signature-level/resolve-signature-level';
 import {
   FIELD_CHECKBOX_META_DEFAULT_VALUES,
   FIELD_DATE_META_DEFAULT_VALUES,
@@ -98,6 +99,7 @@ export const seedBlankDocument = async (
   return await prisma.envelope.create({
     data: {
       id: prefixedId('envelope'),
+      signatureLevel: resolveSignatureLevel(),
       secondaryId: documentId.formattedDocumentId,
       internalVersion,
       type: EnvelopeType.DOCUMENT,
@@ -318,6 +320,7 @@ export const seedDraftDocument = async (
   const document = await prisma.envelope.create({
     data: {
       id: prefixedId('envelope'),
+      signatureLevel: resolveSignatureLevel(),
       secondaryId: documentId.formattedDocumentId,
       internalVersion,
       type: EnvelopeType.DOCUMENT,
@@ -412,6 +415,7 @@ export const seedPendingDocument = async (
   const document = await prisma.envelope.create({
     data: {
       id: prefixedId('envelope'),
+      signatureLevel: resolveSignatureLevel(),
       secondaryId: documentId.formattedDocumentId,
       internalVersion,
       type: EnvelopeType.DOCUMENT,
@@ -665,6 +669,7 @@ export const seedCompletedDocument = async (
   const document = await prisma.envelope.create({
     data: {
       id: prefixedId('envelope'),
+      signatureLevel: resolveSignatureLevel(),
       secondaryId: documentId.formattedDocumentId,
       internalVersion,
       type: EnvelopeType.DOCUMENT,

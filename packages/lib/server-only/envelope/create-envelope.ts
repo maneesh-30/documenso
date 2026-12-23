@@ -14,6 +14,7 @@ import type { PlaceholderInfo } from '@documenso/lib/server-only/pdf/auto-place-
 import { convertPlaceholdersToFieldInputs } from '@documenso/lib/server-only/pdf/auto-place-fields';
 import { findRecipientByPlaceholder } from '@documenso/lib/server-only/pdf/helpers';
 import { normalizePdf as makeNormalizedPdf } from '@documenso/lib/server-only/pdf/normalize-pdf';
+import { resolveSignatureLevel } from '@documenso/lib/server-only/signature-level/resolve-signature-level';
 import { ZDefaultRecipientsSchema } from '@documenso/lib/types/default-recipients';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@documenso/lib/types/document-audit-logs';
 import type { ApiRequestMetadata } from '@documenso/lib/universal/extract-request-metadata';
@@ -319,6 +320,7 @@ export const createEnvelope = async ({
         id: prefixedId('envelope'),
         secondaryId,
         internalVersion,
+        signatureLevel: resolveSignatureLevel(),
         type,
         title,
         qrToken: prefixedId('qr'),

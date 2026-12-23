@@ -8,6 +8,7 @@ import {
   incrementDocumentId,
   incrementTemplateId,
 } from '@documenso/lib/server-only/envelope/increment-id';
+import { resolveSignatureLevel } from '@documenso/lib/server-only/signature-level/resolve-signature-level';
 import { nanoid, prefixedId } from '@documenso/lib/universal/id';
 
 import { prisma } from '..';
@@ -82,6 +83,7 @@ export const seedDatabase = async () => {
     await prisma.envelope.create({
       data: {
         id: prefixedId('envelope'),
+        signatureLevel: resolveSignatureLevel(),
         secondaryId: documentId.formattedDocumentId,
         internalVersion: 1,
         type: EnvelopeType.DOCUMENT,
@@ -121,6 +123,7 @@ export const seedDatabase = async () => {
     await prisma.envelope.create({
       data: {
         id: prefixedId('envelope'),
+        signatureLevel: resolveSignatureLevel(),
         secondaryId: documentId.formattedDocumentId,
         internalVersion: 1,
         type: EnvelopeType.DOCUMENT,
@@ -304,6 +307,7 @@ export const seedAlignmentTestDocument = async ({
   const createdEnvelope = await prisma.envelope.create({
     data: {
       id: prefixedId('envelope'),
+      signatureLevel: resolveSignatureLevel(),
       secondaryId,
       internalVersion: 2,
       type,

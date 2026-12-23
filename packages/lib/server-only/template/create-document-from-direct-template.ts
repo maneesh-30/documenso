@@ -15,6 +15,7 @@ import { DateTime } from 'luxon';
 import { match } from 'ts-pattern';
 import { z } from 'zod';
 
+import { resolveSignatureLevel } from '@documenso/lib/server-only/signature-level/resolve-signature-level';
 import { nanoid, prefixedId } from '@documenso/lib/universal/id';
 import { prisma } from '@documenso/prisma';
 import type { TSignFieldWithTokenMutationSchema } from '@documenso/trpc/server/field-router/schema';
@@ -338,6 +339,7 @@ export const createDocumentFromDirectTemplate = async ({
     const createdEnvelope = await tx.envelope.create({
       data: {
         id: prefixedId('envelope'),
+        signatureLevel: resolveSignatureLevel(),
         secondaryId: incrementedDocumentId.formattedDocumentId,
         type: EnvelopeType.DOCUMENT,
         internalVersion: directTemplateEnvelope.internalVersion,
