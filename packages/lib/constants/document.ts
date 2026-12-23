@@ -32,9 +32,6 @@ export const DOCUMENT_STATUS: {
   [DocumentStatus.PENDING]: {
     description: msg`Pending`,
   },
-  [DocumentStatus.CANCELLED]: {
-    description: msg`Cancelled`,
-  },
 };
 
 type DocumentDistributionMethodTypeData = {

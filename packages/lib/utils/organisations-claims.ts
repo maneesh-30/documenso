@@ -4,9 +4,9 @@ import {
 } from '@documenso/ee/server-only/limits/constants';
 import type { SubscriptionClaim } from '@prisma/client';
 
-export const generateDefaultSubscriptionClaim = (): Pick<
+export const generateDefaultSubscriptionClaim = (): Omit<
   SubscriptionClaim,
-  'name' | 'locked' | 'teamCount' | 'memberCount' | 'envelopeItemCount' | 'flags'
+  'id' | 'organisation' | 'createdAt' | 'updatedAt' | 'originalSubscriptionClaimId'
 > => {
   return {
     name: '',
