@@ -4,7 +4,19 @@ import { DEFAULT_MINIMUM_ENVELOPE_ITEM_COUNT } from '@documenso/ee/server-only/l
 
 export const generateDefaultSubscriptionClaim = (): Omit<
   SubscriptionClaim,
-  'id' | 'organisation' | 'createdAt' | 'updatedAt' | 'originalSubscriptionClaimId'
+  | 'id'
+  | 'organisation'
+  | 'createdAt'
+  | 'updatedAt'
+  | 'originalSubscriptionClaimId'
+  | 'recipientCount'
+  | 'documentRateLimits'
+  | 'documentQuota'
+  | 'emailRateLimits'
+  | 'emailQuota'
+  | 'apiRateLimits'
+  | 'apiQuota'
+  | 'emailTransportId'
 > => {
   return {
     name: '',

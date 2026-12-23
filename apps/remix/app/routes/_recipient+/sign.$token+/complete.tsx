@@ -128,6 +128,7 @@ export default function CompletedSigningPage({ loaderData }: Route.ComponentProp
       initialData: match(document?.status)
         .with(DocumentStatus.COMPLETED, () => ({ status: 'COMPLETED' }) as const)
         .with(DocumentStatus.REJECTED, () => ({ status: 'REJECTED' }) as const)
+        .with(DocumentStatus.CANCELLED, () => ({ status: 'REJECTED' }) as const)
         .with(DocumentStatus.PENDING, () => ({ status: 'PENDING' }) as const)
         .otherwise(() => ({ status: 'PENDING' }) as const),
     },

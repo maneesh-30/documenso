@@ -50,8 +50,12 @@ export const signingStatusEnvelopeRoute = maybeAuthenticatedProcedure
       });
     }
 
-    // Check if envelope is rejected
-    if (envelope.status === DocumentStatus.REJECTED) {
+    // Check if envelope is rejected. A cancelled envelope is finished and never pending, so it
+    // is reported the same way as a rejected one.
+    if (
+      envelope.status === DocumentStatus.REJECTED ||
+      envelope.status === DocumentStatus.CANCELLED
+    ) {
       return {
         status: 'REJECTED',
       };

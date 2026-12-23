@@ -24,7 +24,20 @@ import { Input } from '@documenso/ui/primitives/input';
 export type SubscriptionClaimFormValues = z.infer<typeof ZCreateSubscriptionClaimRequestSchema>;
 
 type SubscriptionClaimFormProps = {
-  subscriptionClaim: Omit<SubscriptionClaim, 'id' | 'createdAt' | 'updatedAt'>;
+  subscriptionClaim: Omit<
+    SubscriptionClaim,
+    | 'id'
+    | 'createdAt'
+    | 'updatedAt'
+    | 'recipientCount'
+    | 'documentRateLimits'
+    | 'documentQuota'
+    | 'emailRateLimits'
+    | 'emailQuota'
+    | 'apiRateLimits'
+    | 'apiQuota'
+    | 'emailTransportId'
+  >;
   onFormSubmit: (data: SubscriptionClaimFormValues) => Promise<void>;
   formSubmitTrigger?: React.ReactNode;
   licenseFlags?: TLicenseClaim;

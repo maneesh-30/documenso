@@ -4,6 +4,29 @@ import { z } from 'zod';
 import { ZOrganisationNameSchema } from '@documenso/trpc/server/organisation-router/create-organisation.types';
 
 /**
+ * Rate limit window schema.
+ *
+ * Example: "5m", "1h", "1d"
+ */
+export const ZRateLimitWindowSchema = z.string().regex(/^\d+[smhd]$/);
+
+export const ZRateLimitArraySchema = z.array(
+  z.object({
+    window: ZRateLimitWindowSchema,
+    max: z.number().int().positive(),
+  }),
+);
+
+export type TRateLimitArray = z.infer<typeof ZRateLimitArraySchema>;
+
+declare global {
+  // eslint-disable-next-line @typescript-eslint/no-namespace
+  namespace PrismaJson {
+    type RateLimitArray = TRateLimitArray;
+  }
+}
+
+/**
  * README:
  * - If you update this you MUST update the `backport-subscription-claims` schema as well.
  */
@@ -118,7 +141,21 @@ export enum INTERNAL_CLAIM_ID {
   ENTERPRISE = 'enterprise',
 }
 
-export type InternalClaim = Omit<SubscriptionClaim, 'createdAt' | 'updatedAt'>;
+// The new quota/rate limit columns are not written by application code yet.
+type NewSubscriptionClaimColumns =
+  | 'recipientCount'
+  | 'documentRateLimits'
+  | 'documentQuota'
+  | 'emailRateLimits'
+  | 'emailQuota'
+  | 'apiRateLimits'
+  | 'apiQuota'
+  | 'emailTransportId';
+
+export type InternalClaim = Omit<
+  SubscriptionClaim,
+  'createdAt' | 'updatedAt' | NewSubscriptionClaimColumns
+>;
 
 export type InternalClaims = {
   [key in INTERNAL_CLAIM_ID]: InternalClaim;

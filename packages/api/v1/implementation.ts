@@ -1,4 +1,4 @@
-import { DocumentDataType, EnvelopeType, SigningStatus } from '@prisma/client';
+import { DocumentDataType, DocumentStatus, EnvelopeType, SigningStatus } from '@prisma/client';
 import { tsr } from '@ts-rest/serverless/fetch';
 import { match } from 'ts-pattern';
 
@@ -250,7 +250,10 @@ export const ApiContractV1Implementation = tsr.router(ApiContractV1, {
         };
       }
 
-      if (!downloadOriginalDocument && !isDocumentCompleted(envelope.status)) {
+      if (
+        !downloadOriginalDocument &&
+        (!isDocumentCompleted(envelope.status) || envelope.status === DocumentStatus.CANCELLED)
+      ) {
         return {
           status: 400,
           body: {

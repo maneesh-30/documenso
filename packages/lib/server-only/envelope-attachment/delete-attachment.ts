@@ -32,7 +32,8 @@ export const deleteAttachment = async ({ id, userId, teamId }: DeleteAttachmentO
 
   if (
     attachment.envelope.status === DocumentStatus.COMPLETED ||
-    attachment.envelope.status === DocumentStatus.REJECTED
+    attachment.envelope.status === DocumentStatus.REJECTED ||
+    attachment.envelope.status === DocumentStatus.CANCELLED
   ) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
       message: 'Attachments can not be modified after the document has been completed or rejected',

@@ -245,6 +245,9 @@ export default function DocumentPage({ params }: Route.ComponentProps) {
                   .with(DocumentStatus.REJECTED, () => (
                     <Trans>This document has been rejected by a recipient</Trans>
                   ))
+                  .with(DocumentStatus.CANCELLED, () => (
+                    <Trans>This document has been cancelled</Trans>
+                  ))
                   .with(DocumentStatus.DRAFT, () => (
                     <Trans>This document is currently a draft and has not been sent</Trans>
                   ))

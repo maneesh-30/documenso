@@ -34,7 +34,11 @@ export const createAttachment = async ({
     });
   }
 
-  if (envelope.status === DocumentStatus.COMPLETED || envelope.status === DocumentStatus.REJECTED) {
+  if (
+    envelope.status === DocumentStatus.COMPLETED ||
+    envelope.status === DocumentStatus.REJECTED ||
+    envelope.status === DocumentStatus.CANCELLED
+  ) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
       message: 'Attachments can not be modified after the document has been completed or rejected',
     });
